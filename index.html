@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immunefi Radar — programmes</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#12161f; --panel2:#171c27; --line:#242b3a; --line2:#2f394d;
+  --text:#e8eef7; --muted:#8b98ad; --dim:#5d6a7e;
+  --gold:#d8a33a; --green:#3fb950; --red:#f85149; --blue:#58a6ff; --purple:#bc8cff;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+
+header.top{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 22px 0}
+.topline{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-size:17px;font-weight:650;letter-spacing:.2px;display:flex;align-items:center;gap:9px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.sub{font-weight:400;color:var(--dim);font-size:12px}
+.spacer{flex:1}
+.stamp{color:var(--dim);font-size:12px;font-family:var(--mono)}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:6px 11px;
+  color:var(--text);font-size:12.5px}
+.btn:hover{background:#1e2533;border-color:#3a465e}
+
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 12px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px;font-size:12px;color:var(--muted);display:flex;gap:7px;align-items:center}
+.chip b{color:var(--text);font-family:var(--mono);font-size:12.5px}
+.chip.pay b{color:var(--gold)}
+.chip.free b{color:var(--green)}
+
+.sourcebar{display:flex;gap:4px;margin:0 0 12px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:4px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.srcbtn{background:none;border:0;color:var(--muted);padding:7px 16px;border-radius:7px;
+  font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}
+.srcbtn b{font-family:var(--mono);font-size:12px;color:var(--dim);font-weight:600}
+.srcbtn:hover{color:var(--text)}
+.srcbtn.active{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line2)}
+.srcbtn.active b{color:var(--gold)}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;
+  border:1px solid var(--line2);border-radius:999px;padding:4px 10px;margin-right:2px}
+.livedot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 0 rgba(63,185,80,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(63,185,80,.55)}
+  70%{box-shadow:0 0 0 7px rgba(63,185,80,0)}
+  100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}
+}
+.tabbadge{display:none;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--gold);
+  color:#0b0e14;font-size:10.5px;font-weight:700;font-family:var(--mono);
+  align-items:center;justify-content:center;margin-left:5px;vertical-align:middle}
+.tabbadge.show{display:inline-flex}
+.toast{position:fixed;left:22px;bottom:22px;z-index:80;background:var(--panel2);
+  border:1px solid var(--line2);border-left:3px solid var(--gold);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-size:12.5px;box-shadow:0 12px 30px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;max-width:420px}
+.toast.show{opacity:1;transform:translateY(0)}
+
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -22px;padding:0 22px}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  padding:9px 14px;font-size:13px}
+nav.tabs button.active{color:var(--text);border-bottom-color:var(--gold)}
+nav.tabs button:hover{color:var(--text)}
+
+.filters{display:grid;grid-template-columns:minmax(220px,2.2fr) repeat(6,minmax(120px,1fr));gap:8px;
+  padding:14px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.filters label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--dim);margin:0 0 4px 2px}
+.filters input,.filters select{width:100%;background:var(--bg);border:1px solid var(--line2);
+  border-radius:7px;padding:7px 9px;font-size:13px;outline:none}
+.filters input:focus,.filters select:focus{border-color:var(--gold)}
+.filters .wide{grid-column:span 2}
+.toggles{display:flex;gap:16px;align-items:center;padding:0 22px 13px;background:var(--panel);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toggle{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:12.5px;cursor:pointer;
+  user-select:none}
+.toggle input{accent-color:var(--gold);width:15px;height:15px}
+.count{margin-left:auto;color:var(--dim);font-size:12px;font-family:var(--mono)}
+
+.hintbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:9px 22px;
+  background:#0f141d;border-bottom:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.hintbar b{color:var(--text);font-family:var(--mono)}
+.hintbar .active{color:var(--gold);font-weight:600}
+.hintbar .linkbtn{background:none;border:0;color:var(--blue);font-size:12.5px;padding:0;
+  text-decoration:underline}
+.hintbar .sep{color:#2f394d}
+.hintbar .grow{flex:1}
+
+main{padding:0 0 60px}
+table{width:100%;border-collapse:collapse}
+thead th{position:sticky;top:var(--thead-top,128px);background:var(--bg);z-index:20;text-align:left;
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);
+  font-weight:600;padding:11px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+thead th.sorted{color:var(--gold)}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--text)}
+tbody tr{border-bottom:1px solid #1a2130;cursor:pointer}
+tbody tr:hover{background:#141a26}
+tbody td{padding:10px 12px;vertical-align:middle}
+body.compact tbody td{padding:5px 12px}
+body.compact .pslug{display:none}
+body.compact .tag{font-size:10px;padding:1px 6px}
+tbody tr.selected{background:#1a2130;box-shadow:inset 2px 0 0 var(--gold)}
+a.pname{color:var(--text);text-decoration:none;font-weight:600;font-size:13.5px}
+a.pname:hover{color:var(--gold);text-decoration:underline}
+a.pname .ext{color:var(--dim);font-size:10.5px;margin-left:5px;font-weight:400}
+a.pname:hover .ext{color:var(--gold)}
+.chev{color:#39445a;font-size:14px;text-align:right}
+tbody tr:hover .chev{color:var(--gold)}
+.endnote{padding:16px 22px 40px;color:var(--dim);font-size:12px;font-family:var(--mono);text-align:center}
+.cellval{font-family:var(--mono);font-size:12.5px}
+.cellsub{color:var(--dim);font-size:10.5px;margin-top:1px}
+.nowrap{white-space:nowrap}
+.sevchip{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 6px;border-radius:5px;
+  margin:1px 2px 1px 0;border:1px solid var(--line2);white-space:nowrap}
+.sev-critical{color:#ff7b72;border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.08)}
+.sev-high{color:var(--gold);border-color:rgba(216,163,58,.4);background:rgba(216,163,58,.08)}
+.sev-medium{color:var(--blue);border-color:rgba(88,166,255,.35);background:rgba(88,166,255,.07)}
+.sev-low, .sev-lowinfo{color:var(--muted);border-color:var(--line2);background:rgba(139,152,173,.06)}
+.c-pays{white-space:nowrap}
+.payline{font-family:var(--mono);font-size:11px;white-space:nowrap}
+.payline .sep{color:#39445a}
+.pc-c{color:#ff7b72;font-weight:700}
+.pc-h{color:var(--gold);font-weight:700}
+.pc-m{color:var(--blue);font-weight:700}
+.pc-l{color:var(--muted);font-weight:700}
+.changed{color:var(--gold)}
+.changeitem{padding:7px 0;border-bottom:1px solid #1a2130;font-size:12px}
+.changeitem:last-child{border-bottom:0}
+.changeitem .ts{color:var(--dim);font-family:var(--mono);font-size:10.5px;margin-right:8px}
+.green{color:var(--green)}
+.amber{color:var(--gold)}
+.dimtext{color:#5d6a7e}
+.c-code{white-space:nowrap}
+@media (max-width:1180px){
+  th.c-shchains,td.c-shchains{display:none}
+}
+a.codelink{text-decoration:none}
+a.codelink:hover{text-decoration:underline}
+a.codelink .ext{color:var(--dim);font-size:9.5px;margin-left:3px;font-weight:400}
+.commitline{color:var(--muted);font-size:11.5px;margin:-2px 0 8px;padding-bottom:8px;
+  border-bottom:1px solid #1a2130;word-break:break-word;line-height:1.4}
+.commitline a{color:var(--blue)}
+.commitline.pinned{color:var(--dim);font-size:11px;margin-top:2px;padding-bottom:0;border-bottom:0}
+.commitline.pinned a{color:var(--muted)}
+.reprow .kv{padding-bottom:2px}
+@media (max-width:1180px){
+  th.c-code,td.c-code,th.c-eco,td.c-eco{display:none}
+}
+@media (max-width:1500px){
+  th.c-bchanged,td.c-bchanged{display:none}
+}
+@media (max-width:1300px){
+  th.c-bindustry,td.c-bindustry{display:none}
+}
+.pname{font-weight:600;font-size:13.5px}
+.pslug{color:var(--dim);font-size:11px;font-family:var(--mono)}
+.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.bounty{font-family:var(--mono);font-weight:650;text-align:right;white-space:nowrap;font-size:13px}
+.bounty.zero{color:var(--dim);font-weight:400}
+
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:600;
+  letter-spacing:.02em;border:1px solid transparent;white-space:nowrap}
+.t-pay{background:rgba(216,163,58,.13);color:var(--gold);border-color:rgba(216,163,58,.35)}
+.t-free{background:rgba(63,185,80,.10);color:var(--green);border-color:rgba(63,185,80,.3)}
+.t-mut{color:var(--muted);border-color:var(--line2)}
+.t-red{background:rgba(248,81,73,.1);color:var(--red);border-color:rgba(248,81,73,.3)}
+.t-blue{background:rgba(88,166,255,.1);color:var(--blue);border-color:rgba(88,166,255,.3)}
+.t-purple{background:rgba(188,140,255,.1);color:var(--purple);border-color:rgba(188,140,255,.3)}
+.badge-yes{color:var(--muted);font-size:12px}
+.matches{color:var(--green);font-size:15px}
+.notmatches{color:#39445a;font-size:15px}
+.flags{display:flex;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+
+aside#drawer{position:fixed;top:0;right:0;height:100%;width:min(720px,94vw);background:var(--panel);
+  border-left:1px solid var(--line2);box-shadow:-28px 0 60px rgba(0,0,0,.55);transform:translateX(102%);
+  transition:transform .19s ease;z-index:60;display:flex;flex-direction:column}
+aside#drawer.open{transform:translateX(0)}
+.dhead{padding:18px 22px 14px;border-bottom:1px solid var(--line);position:relative}
+.dclose{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--muted);font-size:22px}
+.dclose:hover{color:var(--text)}
+.dtitle{font-size:20px;font-weight:650;margin-right:36px}
+.dsub{color:var(--dim);font-family:var(--mono);font-size:11.5px;margin-top:2px}
+.dbody{overflow-y:auto;padding:4px 22px 40px}
+.block{padding:16px 0;border-bottom:1px solid #1c2331}
+.block h3{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:3px 0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right}
+.mono{font-family:var(--mono);font-size:12px}
+.rewards{width:100%;border-collapse:collapse;font-size:12.5px}
+.rewards th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);
+  text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+.rewards td{padding:6px 8px 6px 0;border-bottom:1px solid #1a2130}
+.rewards td.amt{font-family:var(--mono);text-align:right}
+.searchmini{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;margin-bottom:8px}
+.scope{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.scope .row{display:flex;gap:8px;padding:7px 9px;border-bottom:1px solid #171d28;font-size:12px;
+  align-items:flex-start}
+.scope .row:last-child{border-bottom:0}
+.scope .row .u{flex:1;word-break:break-all;font-family:var(--mono);font-size:11.5px}
+.scope .row .d{color:var(--dim);font-size:10.5px;margin-top:2px}
+.impact{padding:6px 0;border-bottom:1px solid #1a2130;font-size:12.5px}
+.impact:last-child{border-bottom:0}
+.empty{color:var(--dim);font-size:12.5px;padding:6px 0}
+.act{padding:11px 22px;border-bottom:1px solid #1a2130;display:flex;gap:14px;align-items:baseline}
+.act .t{color:var(--dim);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.act .p{font-weight:600;font-size:13px;min-width:150px}
+.act .k{font-family:var(--mono);font-size:11px;color:var(--gold)}
+.act .d{color:var(--muted);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a Bugcrowd brief: server-sanitised HTML, restyled to sit in the drawer */
+.brief{color:var(--muted);font-size:12.5px;line-height:1.55;max-height:46vh;overflow-y:auto;
+  border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:12px 14px;word-break:break-word}
+.brief h1,.brief h2,.brief h3,.brief h4,.brief h5,.brief h6{color:var(--text);font-size:14px;margin:14px 0 6px}
+.brief p{margin:6px 0}
+.brief table{width:100%;font-size:12px;margin:8px 0}
+.brief thead th{position:static;background:none;color:var(--muted);font-size:11px;text-transform:none;
+  letter-spacing:0;padding:5px 8px 5px 0;border-bottom:1px solid var(--line);white-space:normal}
+.brief tbody tr{cursor:auto}
+.brief tbody td{padding:5px 8px 5px 0;vertical-align:top;white-space:normal}
+.brief ul,.brief ol{margin:6px 0;padding-left:20px}
+.brief li{margin:2px 0}
+.brief pre{background:#0f141d;border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto}
+.brief code{font-family:var(--mono);font-size:11.5px}
+.brief blockquote{border-left:2px solid var(--line2);margin:6px 0;padding:2px 10px;color:var(--dim)}
+.brief hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.briefnote{color:var(--muted);font-size:12.5px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);
+  border-radius:7px;background:#0f141d}
+.briefnote b{color:var(--text)}
+details.brieffold{margin-top:8px}
+details.brieffold summary{cursor:pointer;font-size:12px;color:var(--blue)}
+details.brieffold .brief{margin-top:8px}
+.hidden{display:none!important}
+@media (max-width:1500px){
+  th.c-upd,td.c-upd{display:none}
+}
+@media (max-width:1400px){
+  th.c-eco,td.c-eco{display:none}
+}
+@media (max-width:1180px){
+  .filters{grid-template-columns:repeat(3,1fr)}
+  .filters .wide{grid-column:span 3}
+  th.c-type,td.c-type{display:none}
+}
+@media (max-width:760px){
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .wide{grid-column:span 2}
+  th.c-type,td.c-type,th.c-upd,td.c-upd{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topline">
+    <div class="brand"><span class="dot"></span>Immunefi Radar
+      <span class="sub">public dashboard · read-only</span></div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <span class="live" id="live" title="Auto-refreshes every 30 seconds"><span class="livedot"></span>live</span>
+      <span class="stamp" id="stamp">loading…</span>
+      <a class="btn" href="https://immunefi.com/bug-bounty/" target="_blank" rel="noopener">Immunefi ↗</a>
+      <a class="btn" id="csvlink" href="./export.csv" download="immunefi-programs.csv">Export CSV</a>
+      <button class="btn" id="refresh">Refresh</button>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="sourcebar" id="sourcebar">
+    <button class="srcbtn active" data-source="immunefi">Immunefi <b id="src-imm">—</b></button>
+    <button class="srcbtn" data-source="sherlock">Sherlock <b id="src-sh">—</b></button>
+    <button class="srcbtn" data-source="bugcrowd">Bugcrowd <b id="src-bc">—</b></button>
+  </div>
+  <nav class="tabs">
+    <button data-tab="programs" class="active">Programmes</button>
+    <button data-tab="activity">Activity <span class="tabbadge" id="actbadge"></span></button>
+  </nav>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<section id="filters" class="filters">
+  <div>
+    <label for="q">Search</label>
+    <input id="q" placeholder="project, slug, feature, ecosystem…" autocomplete="off">
+  </div>
+  <div>
+    <label for="cost">Submission</label>
+    <select id="cost">
+      <option value="">Any</option>
+      <option value="free">Free to submit</option>
+      <option value="pay">Pay to submit</option>
+    </select>
+  </div>
+  <div>
+    <label for="paid">Paid out</label>
+    <select id="paid">
+      <option value="">Any</option>
+      <option value="yes">Published payout</option>
+      <option value="no">No published figure</option>
+    </select>
+  </div>
+  <div>
+    <label for="code">Code updated</label>
+    <select id="code">
+      <option value="">Any</option>
+      <option value="3">Last 3 months</option>
+      <option value="6">Last 6 months</option>
+      <option value="12">Last 12 months</option>
+    </select>
+  </div>
+  <div>
+    <label for="kyc">KYC</label>
+    <select id="kyc">
+      <option value="">Any</option>
+      <option value="no">Not required</option>
+      <option value="yes">Required</option>
+    </select>
+  </div>
+  <div>
+    <label for="invite">Access</label>
+    <select id="invite">
+      <option value="">Any</option>
+      <option value="open">Open</option>
+      <option value="closed">Invite only</option>
+    </select>
+  </div>
+  <div>
+    <label for="status">Status</label>
+    <select id="status">
+      <option value="">Any</option>
+      <option value="active">Active</option>
+      <option value="paused">Paused</option>
+    </select>
+  </div>
+  <div>
+    <label for="type">Asset type</label>
+    <select id="type">
+      <option value="">Any</option>
+      <option value="smart_contract">Smart contract</option>
+      <option value="blockchain_dlt">Blockchain/DLT</option>
+      <option value="websites_and_applications">Website/App</option>
+    </select>
+  </div>
+  <div>
+    <label for="eco">Ecosystem</label>
+    <select id="eco"><option value="">Any</option></select>
+  </div>
+  <div>
+    <label for="lang">Language</label>
+    <select id="lang"><option value="">Any</option></select>
+  </div>
+  <div class="wide">
+    <label for="feat">Feature</label>
+    <select id="feat"><option value="">Any</option></select>
+  </div>
+  <div>
+    <label for="minb">Min max-bounty</label>
+    <input id="minb" type="number" min="0" step="10000" placeholder="0">
+  </div>
+</section>
+<div class="toggles">
+  <label class="toggle"><input type="checkbox" id="botonly"> Only programmes in my Telegram alerts</label>
+  <label class="toggle"><input type="checkbox" id="hidepaused"> Hide paused</label>
+  <label class="toggle"><input type="checkbox" id="hideended"> Hide ended</label>
+  <label class="toggle"><input type="checkbox" id="compact"> Compact rows</label>
+  <button class="btn" id="reset">Reset filters</button>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="hintbar" id="hintbar"></div>
+
+<section id="sherlock-filters" class="filters hidden">
+  <div>
+    <label for="sq">Search</label>
+    <input id="sq" placeholder="bounty, category, chain…" autocomplete="off">
+  </div>
+  <div>
+    <label for="smin">Min payout (USD)</label>
+    <input id="smin" type="number" min="0" step="50000" placeholder="0">
+  </div>
+  <div>
+    <label for="schain">Chain</label>
+    <select id="schain"><option value="">Any</option></select>
+  </div>
+  <div>
+    <label for="scat">Category</label>
+    <select id="scat"><option value="">Any</option></select>
+  </div>
+</section>
+
+<section id="bugcrowd-filters" class="filters hidden">
+  <div>
+    <label for="bq">Search</label>
+    <input id="bq" placeholder="programme, tagline, web3 term, industry…" autocomplete="off">
+  </div>
+  <div>
+    <label for="bmin">Min max reward (USD)</label>
+    <input id="bmin" type="number" min="0" step="1000" placeholder="0">
+  </div>
+  <div>
+    <label for="bsignal">Web3 term</label>
+    <select id="bsignal"><option value="">Any</option></select>
+  </div>
+  <div>
+    <label for="bindustry">Industry</label>
+    <select id="bindustry"><option value="">Any</option></select>
+  </div>
+  <div>
+    <label for="bstate">Status</label>
+    <select id="bstate">
+      <option value="">Any</option>
+      <option value="active">Active</option>
+      <option value="paused">Paused</option>
+    </select>
+  </div>
+  <div>
+    <label for="bscope">Show</label>
+    <select id="bscope">
+      <option value="web3">Web3 programmes</option>
+      <option value="all">All Bugcrowd programmes</option>
+      <option value="gone">No longer listed</option>
+    </select>
+  </div>
+</section>
+
+<main id="programs-pane">
+  <table>
+    <thead>
+      <tr>
+        <th class="sortable" data-sort="project">Programme</th>
+        <th class="sortable num" data-sort="bounty">Max bounty</th>
+        <th>Submission</th>
+        <th class="sortable" data-sort="paid">Paid out</th>
+        <th class="c-pays">Pays</th>
+        <th class="sortable c-code" data-sort="code">Code updated</th>
+        <th class="c-type">Type</th>
+        <th class="c-eco">Ecosystem</th>
+        <th>Flags</th>
+        <th title="Matches the filter your Telegram bot alerts on">Alert</th>
+        <th class="sortable c-upd" data-sort="updated">Updated</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="endnote" id="endnote"></div>
+</main>
+
+<main id="sherlock-pane" class="hidden">
+  <table>
+    <thead>
+      <tr>
+        <th class="sortable" data-ssort="name">Bounty</th>
+        <th class="sortable num" data-ssort="payout">Max payout</th>
+        <th class="c-pays">Pays</th>
+        <th class="sortable c-code" data-ssort="code">Code</th>
+        <th>Categories</th>
+        <th class="c-shchains">Chains</th>
+        <th class="sortable num" data-ssort="scope">Scope</th>
+        <th class="sortable c-upd" data-ssort="updated">Updated</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="srows"></tbody>
+  </table>
+  <div class="endnote" id="sendnote"></div>
+</main>
+
+<main id="bugcrowd-pane" class="hidden">
+  <table>
+    <thead>
+      <tr>
+        <th class="sortable" data-bsort="name">Programme</th>
+        <th class="sortable num" data-bsort="reward">Max reward</th>
+        <th class="sortable num" data-bsort="rewarded"
+            title="Vulnerabilities Bugcrowd says were rewarded, with the average payout and its triage time">Rewarded</th>
+        <th title="The terms in a programme's name, tagline or brief that make it web3 — Bugcrowd has no blockchain category of its own">Why web3</th>
+        <th class="sortable c-bindustry" data-bsort="industry">Industry</th>
+        <th class="sortable c-upd" data-bsort="started">Started</th>
+        <th class="sortable c-upd c-bchanged" data-bsort="changed">Changed</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="brows"></tbody>
+  </table>
+  <div class="endnote" id="bendnote"></div>
+</main>
+
+<section id="activity-pane" class="hidden"></section>
+
+<aside id="drawer">
+  <div class="dhead">
+    <button class="dclose" id="dclose">×</button>
+    <div class="dtitle" id="dtitle">—</div>
+    <div class="dsub" id="dsub"></div>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<script>
+window.__RADAR_STATIC__=true;
+(function(){
+  const orig = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    if (typeof input === "string" && input.startsWith("/api/")){
+      const u = new URL(input, window.location.origin);
+      const bust = "?t=" + Math.floor(Date.now() / 60000);
+      if (u.pathname === "/api/program"){
+        input = "./api/program/" + encodeURIComponent(u.searchParams.get("slug") || "") + ".json";
+      } else if (u.pathname === "/api/bugcrowd/program"){
+        input = "./api/bugcrowd/program/" + encodeURIComponent(u.searchParams.get("code") || "") + ".json";
+      } else {
+        input = "." + u.pathname + ".json" + bust;
+      }
+    }
+    return orig(input, init);
+  };
+})();
+</script>
+<script>
+const $ = (sel) => document.querySelector(sel);
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[ch]));
+const money = (n) => "$" + Number(n || 0).toLocaleString("en-US");
+const TYPE_LABEL = {
+  smart_contract: "Smart Contract",
+  blockchain_dlt: "Blockchain/DLT",
+  websites_and_applications: "Website/App"
+};
+const SEV_ORDER = ["critical", "high", "medium", "low", "unrated"];
+const fmtDate = (iso) => (iso || "").slice(0, 10);
+
+let DATA = null;
+let ACTIVITY = [];
+let lastSeenTs = null;
+let STATE = {
+  source: "immunefi",
+  q: "", cost: "", paid: "", code: "", kyc: "", invite: "", status: "", type: "",
+  eco: "", lang: "", feat: "", minb: 0, botonly: false, hidepaused: false,
+  hideended: true, compact: false, sort: "bounty", dir: -1
+};
+const STORE_KEY = "immunefi-radar-filters-v1";
+let selected = null;
+let CURRENT = null;
+
+function loadState(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    Object.assign(STATE, saved);
+  } catch (e) {}
+}
+function saveState(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); } catch (e) {}
+}
+
+function applyStateToInputs(){
+  $("#q").value = STATE.q;
+  $("#cost").value = STATE.cost;
+  $("#paid").value = STATE.paid;
+  $("#code").value = STATE.code;
+  $("#kyc").value = STATE.kyc;
+  $("#invite").value = STATE.invite;
+  $("#status").value = STATE.status;
+  $("#type").value = STATE.type;
+  $("#minb").value = STATE.minb || "";
+  $("#botonly").checked = !!STATE.botonly;
+  $("#hidepaused").checked = !!STATE.hidepaused;
+  $("#hideended").checked = !!STATE.hideended;
+  $("#compact").checked = !!STATE.compact;
+}
+
+function fillFacets(facets){
+  const eco = $("#eco"), lang = $("#lang"), feat = $("#feat");
+  eco.innerHTML = '<option value="">Any</option>' +
+    facets.ecosystems.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  lang.innerHTML = '<option value="">Any</option>' +
+    facets.languages.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  feat.innerHTML = '<option value="">Any</option>' +
+    facets.features.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  eco.value = STATE.eco; lang.value = STATE.lang; feat.value = STATE.feat;
+}
+
+function renderStats(stats, bot, lastPoll){
+  const chips = [
+    ["", "Programmes", stats.total],
+    ["", "Your alerts", stats.matching],
+    ["pay", "Pay to submit", stats.pay],
+    ["free", "Free", stats.free],
+    ["", "Invite-only", stats.invite],
+    ["", "Paused", stats.paused],
+    ["", "Hidden scope", stats.hidden],
+    ["pay", "Paid out (published)", compactMoney(stats.paid_total)],
+    ["", "Code < 6 mo", stats.fresh6],
+    ["", "Ended", stats.ended]
+  ];
+  $("#stats").innerHTML = chips.map(([cls, label, value]) =>
+    `<span class="chip ${cls}">${label} <b>${value}</b></span>`).join("");
+  $("#stamp").textContent = lastPoll ? "polled " + agoLabel(lastPoll) : "no poll yet";
+  $("#stamp").title = `Bot filter: ${bot.description}`;
+}
+
+function matches(row){
+  const s = STATE;
+  if (s.q){
+    const hay = [row.project, row.slug, ...(row.features || []), ...(row.ecosystems || []),
+      ...(row.languages || []), ...(row.product_type || [])].join(" ").toLowerCase();
+    if (!hay.includes(s.q.toLowerCase())) return false;
+  }
+  if (s.cost && row.submission !== s.cost) return false;
+  if (s.paid === "yes" && !(row.paid_amount > 0)) return false;
+  if (s.paid === "no" && row.paid_amount > 0) return false;
+  if (s.code){
+    if (!row.last_code) return false;
+    if (monthsSince(row.last_code) > Number(s.code)) return false;
+  }
+  if (s.kyc === "yes" && !row.kyc) return false;
+  if (s.kyc === "no" && row.kyc) return false;
+  if (s.invite === "open" && row.invite) return false;
+  if (s.invite === "closed" && !row.invite) return false;
+  if (s.status === "active" && row.paused) return false;
+  if (s.status === "paused" && !row.paused) return false;
+  if (s.type && !row.types.includes(s.type)) return false;
+  if (s.eco && !(row.ecosystems || []).includes(s.eco)) return false;
+  if (s.lang && !(row.languages || []).includes(s.lang)) return false;
+  if (s.feat && !(row.features || []).includes(s.feat)) return false;
+  if (s.minb && (row.max_bounty || 0) < Number(s.minb)) return false;
+  if (s.botonly && !row.matches_bot) return false;
+  if (s.hidepaused && row.paused) return false;
+  if (s.hideended && row.ended) return false;
+  return true;
+}
+
+function sortRows(rows){
+  const key = STATE.sort, dir = STATE.dir;
+  const val = (row) => {
+    if (key === "bounty") return row.max_bounty || 0;
+    if (key === "assets") return row.assets || 0;
+    if (key === "paid") return row.paid_amount || 0;
+    if (key === "code") return row.last_code || "";
+    if (key === "updated") return row.updated || "";
+    return (row.project || "").toLowerCase();
+  };
+  return rows.sort((a, b) => {
+    const x = val(a), y = val(b);
+    return x < y ? -dir : x > y ? dir : 0;
+  });
+}
+
+function flags(row){
+  const out = [];
+  if (row.ended) out.push('<span class="tag t-mut">ended</span>');
+  if (row.paused) out.push('<span class="tag t-red">paused</span>');
+  if (row.kyc) out.push('<span class="tag t-mut">KYC</span>');
+  if (row.invite) out.push('<span class="tag t-purple">invite</span>');
+  if (row.hidden) out.push('<span class="tag t-mut">hidden</span>');
+  if ((row.features || []).includes("Boost")) out.push('<span class="tag t-blue">boost</span>');
+  if ((row.features || []).includes("Pay to Mediate")) out.push('<span class="tag t-mut">mediate</span>');
+  return out.length ? out.join("") : '<span style="color:#39445a">—</span>';
+}
+
+function syncStickyOffset(){
+  const header = document.querySelector("header.top");
+  if (header) {
+    document.documentElement.style.setProperty("--thead-top", header.offsetHeight + "px");
+  }
+}
+
+const daysSince = (iso) => Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+const monthsSince = (iso) => daysSince(iso) / 30.44;
+
+function agoLabel(iso){
+  const days = daysSince(iso);
+  if (days <= 0) return "today";
+  if (days === 1) return "1d ago";
+  if (days < 45) return days + "d ago";
+  const months = Math.round(days / 30.44);
+  if (months < 18) return months + " mo ago";
+  return (days / 365).toFixed(1) + " yr ago";
+}
+
+function compactMoney(value){
+  const n = Number(value || 0);
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.0+$/, "") + "M";
+  if (n >= 1e3) return "$" + Math.round(n / 1e3) + "k";
+  return "$" + n;
+}
+
+const SEV_SHORT = { critical: "Crit", high: "High", medium: "Med", low: "Low" };
+
+function isLowSeverity(name){
+  const key = String(name || "").toLowerCase();
+  return key.startsWith("low") || key.includes("info") || !key;
+}
+
+function fmtMinutes(minutes){
+  const m = Number(minutes || 0);
+  if (!m) return "—";
+  if (m < 60) return m + " min";
+  const hours = m / 60;
+  if (hours < 48) return hours.toFixed(1).replace(/\.0$/, "") + " h";
+  return (hours / 24).toFixed(1).replace(/\.0$/, "") + " d";
+}
+
+function paidCell(row){
+  if (!row.payout_known) {
+    return '<span class="dimtext" title="Payout page not read yet">…</span>';
+  }
+  if (!row.paid_amount) {
+    return '<span class="dimtext" title="Immunefi publishes no payout figure for this programme — that does not mean it never paid">—</span>';
+  }
+  const reports = row.paid_reports
+    ? `<div class="cellsub">${row.paid_reports} paid report${row.paid_reports === 1 ? "" : "s"}</div>`
+    : '<div class="cellsub">count n/a</div>';
+  return `<div class="cellval amber">${compactMoney(row.paid_amount)}</div>${reports}`;
+}
+
+function paysCell(row){
+  const entries = row.pays || [];
+  if (!entries.length) return '<span class="dimtext">—</span>';
+  const letters = { critical: "C", high: "H", medium: "M", low: "L" };
+  const parts = entries.map((p) => {
+    const letter = letters[p.severity] || String(p.severity).slice(0, 1).toUpperCase();
+    return `<span class="pc-${esc(p.severity[0])}" title="${esc(p.severity)}: up to ${money(p.amount)}">${letter}</span> ${compactMoney(p.amount)}`;
+  });
+  return `<div class="payline">${parts.join(' <span class="sep">·</span> ')}</div>`;
+}
+
+function sherlockPaysCell(bounty){
+  const entries = (bounty.severities || []).filter((s) => String(s.name || "").trim());
+  if (!entries.length) return '<span class="dimtext">—</span>';
+  return entries.map((s) => {
+    const key = String(s.name).toLowerCase();
+    const label = key.startsWith("low") ? "Low" : (SEV_SHORT[key] || s.name);
+    const cls = key.startsWith("low") ? "low" : key.replace(/[^a-z]/g, "");
+    return `<span class="sevchip sev-${esc(cls)}"
+      title="${esc(s.name)}${s.deposit ? " · $" + s.deposit + " submission deposit" : ""}">${esc(label)}</span>`;
+  }).join(" ");
+}
+
+function sherlockCodeCell(b){
+  if (!b.last_head) return '<span class="dimtext" title="No public commit history for the in-scope repos">—</span>';
+  const url = `https://github.com/${b.head_repo}/commit/${b.head_sha}`;
+  const days = daysSince(b.last_head);
+  const tone = days <= 30 ? "green" : days <= 180 ? "amber" : "dimtext";
+  const tip = [b.head_title, b.head_author ? "— " + b.head_author : "", b.head_repo]
+    .filter(Boolean).join(" ");
+  const count = (b.repos || []).length;
+  return `<div><a class="codelink" href="${esc(url)}" target="_blank" rel="noopener"
+      title="${esc(tip || "Open the latest commit")}"><span class="cellval ${tone}">${agoLabel(b.last_head)}</span><span class="ext">↗</span></a></div>` +
+    `<div class="cellsub">${count} repo${count === 1 ? "" : "s"}</div>`;
+}
+
+function codeCell(row){
+  if (!row.last_code) {
+    return '<span class="dimtext" title="No GitHub repository in scope">—</span>';
+  }
+  const months = monthsSince(row.last_code);
+  const tone = months <= 3 ? "green" : months <= 12 ? "amber" : "dimtext";
+  const label = `<span class="cellval ${tone}">${agoLabel(row.last_code)}</span>`;
+  const tip = [row.code_title, row.code_author ? "— " + row.code_author : "",
+               row.code_repo].filter(Boolean).join(" ");
+  const head = row.code_url
+    ? `<a class="codelink" href="${esc(row.code_url)}" target="_blank" rel="noopener"
+          title="${esc(tip || "Open the latest commit")}">${label}<span class="ext">↗</span></a>`
+    : label;
+  return `<div>${head}</div>` +
+    `<div class="cellsub">${row.code_repos} repo${row.code_repos === 1 ? "" : "s"}</div>`;
+}
+
+function renderTable(){
+  const rows = DATA.programs.filter(matches);
+  sortRows(rows);
+  $("#count").textContent = `${rows.length} of ${DATA.programs.length} shown`;
+  renderHint(rows.length, DATA.programs.length);
+  if (!rows.length){
+    $("#rows").innerHTML = '<tr><td colspan="12" style="padding:36px;color:#5d6a7e">No programmes match these filters.</td></tr>';
+    $("#endnote").textContent = "";
+    return;
+  }
+  $("#rows").innerHTML = rows.map((row) => {
+    const typeTags = row.types.map((t) =>
+      `<span class="tag t-mut">${esc(TYPE_LABEL[t] || t)}</span>`).join(" ");
+    const url = "https://immunefi.com/bounty/" + encodeURIComponent(row.slug) + "/";
+    return `<tr data-slug="${esc(row.slug)}" class="${selected === row.slug ? "selected" : ""}">
+      <td><a class="pname" href="${esc(url)}" target="_blank" rel="noopener"
+             title="Open ${esc(row.project)} on Immunefi">${esc(row.project)}<span class="ext">↗</span></a>
+          <div class="pslug">${esc(row.slug)}</div></td>
+      <td class="bounty ${row.max_bounty ? "" : "zero"}">${money(row.max_bounty)}</td>
+      <td>${row.submission === "pay"
+        ? '<span class="tag t-pay">Pay to submit</span>'
+        : '<span class="tag t-free">Free</span>'}</td>
+      <td>${paidCell(row)}</td>
+      <td class="c-pays">${paysCell(row)}</td>
+      <td class="c-code">${codeCell(row)}</td>
+      <td class="c-type">${typeTags}</td>
+      <td class="c-eco"><span style="color:#8b98ad;font-size:11.5px">${esc((row.ecosystems || []).slice(0, 3).join(", ") || "—")}</span></td>
+      <td><div class="flags">${flags(row)}</div></td>
+      <td>${row.matches_bot
+        ? '<span class="matches" title="Matches your Telegram filter">●</span>'
+        : '<span class="notmatches" title="Outside your Telegram filter">○</span>'}</td>
+      <td class="c-upd mono" style="color:#5d6a7e">${fmtDate(row.updated)}</td>
+      <td class="chev" title="Open details">›</td>
+    </tr>`;
+  }).join("");
+  $("#endnote").textContent = `— end of list · ${rows.length} programme${rows.length === 1 ? "" : "s"} —`;
+  document.querySelectorAll("tbody tr[data-slug]").forEach((tr) => {
+    tr.title = "Click anywhere for details; the name opens Immunefi";
+    tr.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return; // real links win
+      openDetail(tr.dataset.slug);
+    });
+  });
+}
+
+function renderHint(shown, total){
+  const parts = [];
+  if (shown === total){
+    parts.push(`All <b>${total}</b> programmes listed`);
+  } else {
+    parts.push(`<span class="active">Filtered</span> showing <b>${shown}</b> of <b>${total}</b>`);
+    parts.push('<button class="linkbtn" id="clearhint">clear filters</button>');
+  }
+  parts.push('<span class="sep">|</span>');
+  parts.push('Click a row for details · click a name to open it on Immunefi ↗');
+  if (STATE.hideended && DATA && DATA.stats.ended){
+    parts.push('<span class="sep">|</span>');
+    parts.push(`<span>${DATA.stats.ended} ended hidden</span>`);
+    parts.push('<button class="linkbtn" id="showended">show them</button>');
+  }
+  $("#hintbar").innerHTML = parts.join(" ");
+  const clear = $("#clearhint");
+  if (clear) clear.addEventListener("click", resetFilters);
+  const showEnded = $("#showended");
+  if (showEnded) showEnded.addEventListener("click", () => {
+    STATE.hideended = false;
+    saveState();
+    applyStateToInputs();
+    renderTable();
+  });
+}
+
+function resetFilters(){
+  STATE = Object.assign({}, STATE, {
+    q: "", cost: "", paid: "", code: "", kyc: "", invite: "", status: "", type: "",
+    eco: "", lang: "", feat: "", minb: 0, botonly: false, hidepaused: false,
+    hideended: true, sort: "bounty", dir: -1
+  });
+  saveState();
+  applyStateToInputs();
+  renderTable();
+}
+
+function applyCompact(){
+  document.body.classList.toggle("compact", !!STATE.compact);
+}
+
+async function openDetail(slug){
+  selected = slug;
+  CURRENT = { mode: "immunefi", id: slug };
+  document.querySelectorAll("tbody tr").forEach((tr) =>
+    tr.classList.toggle("selected", tr.dataset.slug === slug));
+  $("#drawer").classList.add("open");
+  $("#dtitle").textContent = "loading…";
+  $("#dsub").textContent = "";
+  $("#dbody").innerHTML = "";
+  const data = await fetch("/api/program?slug=" + encodeURIComponent(slug)).then((r) => r.json());
+  renderDetail(data);
+}
+
+function renderDetail(data){
+  if (!data || !data.program){
+    $("#dtitle").textContent = "Not found";
+    return;
+  }
+  const p = data.program;
+  const payout = data.payout || {};
+  const payoutKnown = !!payout.checked_at;
+  $("#dtitle").textContent = p.project;
+  $("#dsub").innerHTML = `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.slug)}</a>`;
+  const badges = [
+    p.ended ? `<span class="tag t-mut">Ended ${fmtDate(p.end_date)}</span>` : "",
+    p.submission === "pay"
+      ? '<span class="tag t-pay">Pay to submit</span>'
+      : '<span class="tag t-free">Free to submit</span>',
+    p.kyc ? '<span class="tag t-mut">KYC required</span>' : '<span class="tag t-blue">No KYC</span>',
+    p.invite ? '<span class="tag t-purple">Invite only</span>' : "",
+    p.paused ? '<span class="tag t-red">Paused</span>' : "",
+    p.hidden ? '<span class="tag t-mut">Hidden scope</span>' : "",
+    p.matches_bot ? '<span class="tag t-blue">in your alerts</span>' : ""
+  ].filter(Boolean).join(" ");
+
+  const featureChips = (p.features || []).map((f) =>
+    `<span class="tag ${f === "Pay to Submit" ? "t-pay" : "t-mut"}">${esc(f)}</span>`).join(" ");
+
+  const rewards = data.rewards.length ? `
+    <table class="rewards">
+      <thead><tr><th>Severity</th><th>Asset</th><th>Model</th><th class="amt">Amount</th></tr></thead>
+      <tbody>${data.rewards.map((r) => `<tr>
+        <td>${esc((r.severity || "unrated").replace(/^./, (c) => c.toUpperCase()))}</td>
+        <td style="color:#8b98ad">${esc(TYPE_LABEL[r.asset_type] || r.asset_type || "—")}</td>
+        <td style="color:#5d6a7e">${esc(r.model || "—")}</td>
+        <td class="amt">${r.amount != null ? money(r.amount) : esc(r.raw || "—")}</td>
+      </tr>`).join("")}</tbody>
+    </table>` : '<div class="empty">No reward table published.</div>';
+
+  const scope = p.hidden
+    ? '<div class="empty">Scope is hidden for this programme (invite-only).</div>'
+    : `<input class="searchmini" id="scopefilter" placeholder="Filter ${data.assets.length} assets…">
+      <div class="scope" id="scopelist"></div>`;
+
+  const impacts = data.impacts.length
+    ? data.impacts.map((i) => `<div class="impact">
+        <span class="tag ${i.severity === "critical" ? "t-red" : i.severity === "high" ? "t-pay" : "t-mut"}">${esc(i.severity || "unrated")}</span>
+        ${esc(i.title)}</div>`).join("")
+    : '<div class="empty">No impacts listed.</div>';
+
+  const repos = data.repos.length ? data.repos.map((r) => {
+    const commitUrl = r.head ? `https://github.com/${r.repo}/commit/${r.head}` : "";
+    const commit = r.head
+      ? `<a href="${esc(commitUrl)}" target="_blank" rel="noopener">${esc(r.head.slice(0, 8))}</a>` +
+        (r.title ? ` ${esc(r.title)}` : "") +
+        (r.author ? ` <span style="color:#5d6a7e">— ${esc(r.author)}</span>` : "")
+      : '<span style="color:#39445a">no commit read yet</span>';
+    return `<div class="reprow">
+      <div class="kv">
+        <span><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a>
+          ${r.branch ? `<span style="color:#5d6a7e;font-size:11px"> · ${esc(r.branch)}</span>` : ""}
+          ${r.watched ? "" : '<span class="tag t-mut" style="margin-left:6px">not watched</span>'}</span>
+        <span class="mono" style="color:#8b98ad">${fmtDate(r.head_at) || "—"}</span>
+      </div>
+      <div class="commitline">${commit}</div>
+    </div>`;
+  }).join("") : '<div class="empty">No GitHub repositories found in scope.</div>';
+
+  const activity = data.events.length ? data.events.map((e) => `<div class="act">
+      <span class="t">${esc(e.ts.replace("T", " ").replace("Z", ""))}</span>
+      <span class="k">${esc(e.kind)}</span>
+      <span class="d" title="${esc(e.detail)}">${esc(e.detail || "")}</span>
+    </div>`).join("") : '<div class="empty">No recorded changes yet.</div>';
+
+  $("#dbody").innerHTML = `
+    <div class="block">
+      <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div style="font-family:var(--mono);font-size:26px;font-weight:650">${money(p.max_bounty)}</div>
+        <div style="color:#5d6a7e;font-size:12px">max bounty${p.token ? " · paid in " + esc(p.token) : ""}</div>
+        <a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener"
+           style="margin-left:auto;border-color:var(--gold);color:var(--gold)">Open on Immunefi ↗</a>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap">${badges}</div>
+      ${featureChips ? `<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">${featureChips}</div>` : ""}
+    </div>
+    <div class="block grid2">
+      <div class="kv"><span>Type</span><span>${esc(p.types.map((t) => TYPE_LABEL[t] || t).join(", ") || "—")}</span></div>
+      <div class="kv"><span>Product</span><span>${esc((p.product_type || []).join(", ") || "—")}</span></div>
+      <div class="kv"><span>Ecosystems</span><span>${esc((p.ecosystems || []).join(", ") || "—")}</span></div>
+      <div class="kv"><span>Languages</span><span>${esc((p.languages || []).join(", ") || "—")}</span></div>
+      <div class="kv"><span>Launched</span><span class="mono">${fmtDate(p.launched) || "—"}</span></div>
+      <div class="kv"><span>Updated</span><span class="mono">${fmtDate(p.updated) || "—"}</span></div>
+      <div class="kv"><span>Assets in scope</span><span class="mono">${data.assets.length}</span></div>
+      <div class="kv"><span>Impacts</span><span class="mono">${data.impacts.length}</span></div>
+    </div>
+    <div class="block">
+      <h3>Paid out — published by Immunefi</h3>
+      ${(payout.amount || 0) > 0 ? `
+        <div class="cellval amber" style="font-size:22px">${money(payout.amount)}</div>
+        <div style="color:var(--muted);font-size:12.5px;margin-top:2px">
+          ${payout.reports
+            ? payout.reports + " paid report" + (payout.reports === 1 ? "" : "s")
+            : "paid-report count not published"}
+        </div>` : `
+        <div class="empty">${payoutKnown ? "No payout figure published." : "Payout data not read yet."}</div>`}
+      ${payout.response
+        ? `<div class="kv" style="margin-top:10px"><span>Median first response</span><span class="mono">${fmtMinutes(payout.response)}</span></div>`
+        : ""}
+      <div style="color:var(--dim);font-size:11px;margin-top:10px;line-height:1.45">
+        Immunefi only publishes this for programmes that settle through it — many pay researchers directly.
+        A missing figure does not mean a programme never paid.
+      </div>
+    </div>
+    <div class="block"><h3>Rewards</h3>${rewards}</div>
+    <div class="block"><h3>Scope</h3>${scope}</div>
+    <div class="block"><h3>Impacts in scope</h3>${impacts}</div>
+    <div class="block"><h3>GitHub repositories (${data.repos.length})</h3>${repos}</div>
+    <div class="block"><h3>Recent changes</h3>${activity}</div>`;
+
+  const filter = $("#scopefilter");
+  if (filter){
+    const draw = () => {
+      const q = filter.value.toLowerCase();
+      const rows = data.assets.filter((a) =>
+        !q || (a.url + " " + (a.description || "") + " " + a.type).toLowerCase().includes(q));
+      $("#scopelist").innerHTML = rows.length ? rows.map((a) => `<div class="row">
+        <span class="tag t-mut" style="flex:none">${esc(TYPE_LABEL[a.type] || a.type || "?")}</span>
+        <div class="u"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.url)}</a>
+          ${a.description ? `<div class="d">${esc(a.description)}</div>` : ""}</div>
+      </div>`).join("") : '<div class="empty" style="padding:10px">No assets match.</div>';
+    };
+    filter.addEventListener("input", draw);
+    draw();
+  }
+}
+
+async function load(){
+  DATA = await fetch("/api/programs").then((r) => r.json());
+  renderStats(DATA.stats, DATA.bot, DATA.last_poll);
+  fillFacets(DATA.facets);
+  applyStateToInputs();
+  renderTable();
+  $("#src-imm").textContent = DATA.programs.length;
+  $("#src-sh").textContent = DATA.sherlock_count || 0;
+  $("#src-bc").textContent = DATA.bugcrowd_count || 0;
+  await loadActivity();
+}
+
+async function refreshLive(){
+  try {
+    const fresh = await fetch("/api/programs").then((r) => r.json());
+    const changed = !DATA || JSON.stringify(fresh.programs) !== JSON.stringify(DATA.programs);
+    DATA = fresh;
+    $("#src-imm").textContent = DATA.programs.length;
+    $("#src-sh").textContent = DATA.sherlock_count || 0;
+    $("#src-bc").textContent = DATA.bugcrowd_count || 0;
+
+    if (STATE.source === "immunefi"){
+      renderStats(DATA.stats, DATA.bot, DATA.last_poll);
+      if (changed){
+        fillFacets(DATA.facets);
+        applyStateToInputs();
+        renderTable();
+      }
+    }
+
+    if (SHERLOCK){
+      const shFresh = await fetch("/api/sherlock").then((r) => r.json());
+      SHERLOCK = shFresh;
+      if (STATE.source === "sherlock"){
+        renderSherlock();
+        renderSherlockStats();
+      }
+    }
+
+    if (BUGCROWD){
+      BUGCROWD = await fetch("/api/bugcrowd").then((r) => r.json());
+      if (STATE.source === "bugcrowd"){
+        renderBugcrowd();
+        renderBugcrowdStats();
+      }
+    }
+
+    // alerts fired by the bot appear here without a reload
+    const activity = await fetch("/api/activity").then((r) => r.json());
+    const previousNewest = ACTIVITY.length ? ACTIVITY[0].ts : null;
+    ACTIVITY = activity.events || [];
+    updateActivityBadge();
+    if (!$("#activity-pane").classList.contains("hidden")) renderActivity();
+    if (previousNewest && ACTIVITY.length && ACTIVITY[0].ts > previousNewest){
+      showToast("New alert · " + (ACTIVITY[0].project || ACTIVITY[0].slug) +
+                " · " + ACTIVITY[0].kind);
+    }
+
+    if (CURRENT && $("#drawer").classList.contains("open")){
+      if (CURRENT.mode === "immunefi") openDetail(CURRENT.id);
+      else if (CURRENT.mode === "sherlock") openSherlockDetail(CURRENT.id);
+      else openBugcrowdDetail(CURRENT.id);
+    }
+    $("#live").title = "Last checked " + new Date().toLocaleTimeString() + " · auto-refresh 30s";
+  } catch (error) {
+    // keep showing the last good data; next tick retries
+  }
+}
+
+/* ---------------- Sherlock bug bounties (audit contests excluded) -------- */
+
+let SHERLOCK = null;
+const S_STATE = { q: "", min: 0, chain: "", cat: "", sort: "payout", dir: -1 };
+
+async function loadSherlock(){
+  if (!SHERLOCK){
+    SHERLOCK = await fetch("/api/sherlock").then((r) => r.json());
+  }
+  const chains = new Set(), cats = new Set();
+  SHERLOCK.bounties.forEach((b) => {
+    (b.chains || []).forEach((c) => chains.add(c));
+    (b.categories || []).forEach((c) => cats.add(c));
+  });
+  $("#schain").innerHTML = '<option value="">Any</option>' +
+    [...chains].sort().map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  $("#scat").innerHTML = '<option value="">Any</option>' +
+    [...cats].sort().map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  $("#src-sh").textContent = SHERLOCK.count;
+  renderSherlock();
+}
+
+function renderSherlock(){
+  if (!SHERLOCK) return;
+  const s = S_STATE;
+  const rows = SHERLOCK.bounties.filter((b) => {
+    if (s.q){
+      const hay = [b.name, ...(b.categories || []), ...(b.chains || [])].join(" ").toLowerCase();
+      if (!hay.includes(s.q.toLowerCase())) return false;
+    }
+    if (s.min && (b.payout || 0) < Number(s.min)) return false;
+    if (s.chain && !(b.chains || []).includes(s.chain)) return false;
+    if (s.cat && !(b.categories || []).includes(s.cat)) return false;
+    return true;
+  });
+  rows.sort((a, b) => {
+    const val = (r) => s.sort === "name" ? (r.name || "").toLowerCase()
+      : s.sort === "scope" ? (r.scope_count || 0)
+      : s.sort === "updated" ? (r.updated_at || "")
+      : s.sort === "code" ? (r.last_head || r.last_commit || "")
+      : (r.payout || 0);
+    const x = val(a), y = val(b);
+    return x < y ? -s.dir : x > y ? s.dir : 0;
+  });
+
+  $("#srows").innerHTML = rows.length ? rows.map((b) => `<tr data-sid="${esc(b.id)}">
+      <td><a class="pname" href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.name)}<span class="ext">↗</span></a>
+        <div class="pslug">${esc((b.chains || []).join(" · ") || "Sherlock bug bounty")}${b.last_change ? ` <span class="changed">· changed ${esc(agoLabel(b.last_change))}</span>` : ""}</div></td>
+      <td class="bounty">${money(b.payout)}</td>
+      <td class="c-pays">${sherlockPaysCell(b)}</td>
+      <td class="c-code">${sherlockCodeCell(b)}</td>
+      <td>${(b.categories || []).map((c) => `<span class="tag t-mut">${esc(c)}</span>`).join(" ") || "—"}</td>
+      <td class="c-shchains">${(b.chains || []).map((c) => `<span class="tag t-blue">${esc(c)}</span>`).join(" ") || "—"}</td>
+      <td class="num" title="contracts + repositories in scope">${b.scope_count || 0}</td>
+      <td class="c-upd mono" style="color:#5d6a7e">${fmtDate(b.updated_at) || "—"}</td>
+      <td class="chev">›</td>
+    </tr>`).join("")
+    : '<tr><td colspan="9" style="padding:36px;color:#5d6a7e">No Sherlock bounties match.</td></tr>';
+  $("#sendnote").textContent = `— end of list · ${rows.length} Sherlock bug bounties —`;
+
+  document.querySelectorAll("#srows tr[data-sid]").forEach((tr) => {
+    tr.title = "Click anywhere for details; the name opens Sherlock";
+    tr.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return;
+      openSherlockDetail(tr.dataset.sid);
+    });
+  });
+}
+
+function openSherlockDetail(id){
+  const b = (SHERLOCK.bounties || []).find((x) => String(x.id) === String(id));
+  if (!b) return;
+  CURRENT = { mode: "sherlock", id: String(id) };
+  $("#drawer").classList.add("open");
+  $("#dtitle").textContent = b.name;
+  $("#dsub").innerHTML = `<a href="${esc(b.url)}" target="_blank" rel="noopener">Sherlock #${esc(b.id)}</a>`;
+
+  const severities = (b.severities || []).filter((s) => String(s.name || "").trim()).map((s) =>
+    `<span class="tag t-mut">${esc(s.name)}${s.deposit ? ` · $${s.deposit} deposit` : ""}</span>`).join(" ");
+
+  const contracts = (b.contracts || []).length ? b.contracts.map((c) => `<div class="kv">
+      <span class="mono" style="font-size:11.5px">${esc(c.name || "contract")}</span>
+      <span class="mono" style="color:#8b98ad;font-size:11px">${esc(c.address)} <span style="color:#5d6a7e">${esc(c.network)}</span></span>
+    </div>`).join("") : '<div class="empty">No contract addresses in scope.</div>';
+
+  const repos = (b.repos || []).length ? b.repos.map((r) => {
+    const headUrl = r.head_sha ? `https://github.com/${r.repo}/commit/${r.head_sha}` : "";
+    const headLine = r.head_at
+      ? `<a href="${esc(headUrl)}" target="_blank" rel="noopener">${esc((r.head_sha || "").slice(0, 8))}</a>` +
+        (r.head_title ? ` ${esc(r.head_title)}` : "") +
+        (r.head_author ? ` <span style="color:#5d6a7e">— ${esc(r.head_author)}</span>` : "")
+      : '<span style="color:#39445a">no public commit history</span>';
+    const pinned = r.commit
+      ? `<div class="commitline pinned"><span style="color:#5d6a7e">pinned scope commit</span>
+          <a href="https://github.com/${esc(r.repo)}/commit/${esc(r.commit)}" target="_blank" rel="noopener">${esc((r.commit || "").slice(0, 8))}</a>
+          ${r.committed_at ? `<span style="color:#5d6a7e">· ${fmtDate(r.committed_at)}</span>` : ""}
+          ${r.title ? ` ${esc(r.title)}` : ""}</div>`
+      : "";
+    return `<div class="reprow">
+      <div class="kv">
+        <span><a href="https://github.com/${esc(r.repo)}" target="_blank" rel="noopener">${esc(r.repo)}</a>
+          <span style="color:#5d6a7e;font-size:11px"> · ${esc(r.branch || "main")} · ${r.files || 0} files</span></span>
+        <span class="mono" style="color:#8b98ad">${r.head_at ? agoLabel(r.head_at) : "—"}</span>
+      </div>
+      <div class="commitline">${headLine}</div>
+      ${pinned}
+    </div>`;
+  }).join("") : '<div class="empty">No repositories in scope.</div>';
+
+  const changes = (b.events || []).length ? b.events.map((e) => `<div class="changeitem">
+      <span class="ts">${esc(e.ts.replace("T", " ").replace("Z", ""))} · ${esc(agoLabel(e.ts))}</span>${esc(e.detail)}
+    </div>`).join("") : '<div class="empty">No scope changes recorded since this tracker started.</div>';
+
+  $("#dbody").innerHTML = `
+    <div class="block">
+      <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div style="font-family:var(--mono);font-size:26px;font-weight:650">${money(b.payout)}</div>
+        <div style="color:#5d6a7e;font-size:12px">max payout${b.currency ? " · " + esc(b.currency) : ""}</div>
+        <a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener"
+           style="margin-left:auto;border-color:var(--gold);color:var(--gold)">Open on Sherlock ↗</a>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap">${severities}</div>
+    </div>
+    <div class="block grid2">
+      <div class="kv"><span>Categories</span><span>${esc((b.categories || []).join(", ") || "—")}</span></div>
+      <div class="kv"><span>Chains</span><span>${esc((b.chains || []).join(", ") || "—")}</span></div>
+      <div class="kv"><span>Live since</span><span class="mono">${fmtDate(b.live_since) || "—"}</span></div>
+      <div class="kv"><span>Updated</span><span class="mono">${fmtDate(b.updated_at) || "—"}</span></div>
+    </div>
+    <div class="block"><h3>Scope — contracts (${(b.contracts || []).length})</h3>${contracts}</div>
+    <div class="block"><h3>Scope — repositories (${(b.repos || []).length})</h3>${repos}</div>
+    <div class="block"><h3>Scope changes (${(b.events || []).length})</h3>${changes}</div>
+    <div class="block"><h3>About</h3>
+      <div style="color:var(--muted);font-size:12px;line-height:1.5">
+        Standing Sherlock bug bounty — audit contests are not included. Payouts are set by the protocol;
+        per-severity submission deposits are shown where published.
+      </div>
+    </div>`;
+}
+
+function renderSherlockStats(){
+  if (!SHERLOCK) return;
+  const chains = new Set();
+  SHERLOCK.bounties.forEach((b) => (b.chains || []).forEach((c) => chains.add(c)));
+  const withScope = SHERLOCK.bounties.filter((b) => (b.scope_count || 0) > 0).length;
+  const chips = [
+    ["", "Sherlock bounties", SHERLOCK.count],
+    ["pay", "Total max payout", compactMoney(SHERLOCK.total_payout)],
+    ["", "Chains", chains.size],
+    ["", "With scope", withScope]
+  ];
+  $("#stats").innerHTML = chips.map(([cls, label, value]) =>
+    `<span class="chip ${cls}">${label} <b>${value}</b></span>`).join("");
+  $("#stamp").textContent = SHERLOCK.heads_checked
+    ? "commits checked " + agoLabel(SHERLOCK.heads_checked)
+    : SHERLOCK.last_sync ? "synced " + agoLabel(SHERLOCK.last_sync) : "sherlock";
+}
+
+function setSource(source){
+  STATE.source = source;
+  saveState();
+  document.querySelectorAll(".srcbtn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.source === source));
+  // Immunefi owns the filter bar, the toggles, the hint bar and the
+  // Programmes / Activity tabs; each other source has its own bar and table.
+  const immunefi = source === "immunefi";
+  $("#filters").classList.toggle("hidden", !immunefi);
+  $("#sherlock-filters").classList.toggle("hidden", source !== "sherlock");
+  $("#bugcrowd-filters").classList.toggle("hidden", source !== "bugcrowd");
+  document.querySelector(".toggles").classList.toggle("hidden", !immunefi);
+  $("#hintbar").classList.toggle("hidden", !immunefi);
+  $("#programs-pane").classList.toggle("hidden", !immunefi);
+  $("#activity-pane").classList.add("hidden");
+  $("#sherlock-pane").classList.toggle("hidden", source !== "sherlock");
+  $("#bugcrowd-pane").classList.toggle("hidden", source !== "bugcrowd");
+  document.querySelector("nav.tabs").classList.toggle("hidden", !immunefi);
+  if (source === "sherlock"){
+    loadSherlock().then(() => { renderSherlockStats(); syncStickyOffset(); });
+  } else if (source === "bugcrowd"){
+    loadBugcrowd().then(() => { renderBugcrowdStats(); syncStickyOffset(); });
+  } else {
+    if (DATA) renderStats(DATA.stats, DATA.bot, DATA.last_poll);
+    renderTable();
+  }
+  syncStickyOffset();
+}
+
+function bindSherlock(){
+  document.querySelectorAll(".srcbtn").forEach((button) => {
+    button.addEventListener("click", () => setSource(button.dataset.source));
+  });
+  $("#sq").addEventListener("input", (e) => { S_STATE.q = e.target.value; renderSherlock(); });
+  $("#smin").addEventListener("input", (e) => { S_STATE.min = Number(e.target.value) || 0; renderSherlock(); });
+  $("#schain").addEventListener("change", (e) => { S_STATE.chain = e.target.value; renderSherlock(); });
+  $("#scat").addEventListener("change", (e) => { S_STATE.cat = e.target.value; renderSherlock(); });
+  document.querySelectorAll("th[data-ssort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.ssort;
+      if (S_STATE.sort === key){ S_STATE.dir *= -1; } else { S_STATE.sort = key; S_STATE.dir = key === "name" ? 1 : -1; }
+      document.querySelectorAll("th[data-ssort]").forEach((n) => n.classList.remove("sorted"));
+      th.classList.add("sorted");
+      renderSherlock();
+    });
+  });
+}
+
+/* ------- Bugcrowd bug bounties: the public directory, web3 ones flagged ------ */
+
+let BUGCROWD = null;
+const B_STATE = { q: "", min: 0, signal: "", industry: "", state: "", scope: "web3", sort: "reward", dir: -1 };
+
+// protocol-level terms stand out, chain names are blue, the rest are neutral
+const SIGNAL_TONE = {
+  "smart contract": "t-purple", "on-chain": "t-purple", "DeFi": "t-purple", "protocol": "t-purple",
+  "Ethereum": "t-blue", "Bitcoin": "t-blue", "Solana": "t-blue", "BNB Chain": "t-blue",
+  "XRP Ledger": "t-blue", "Polygon": "t-blue", "other chain": "t-blue"
+};
+
+const dateText = (iso) => esc(fmtDate(iso));
+
+const clip = (text, limit) => {
+  const value = String(text || "");
+  return value.length > limit ? value.slice(0, limit - 1).trimEnd() + "…" : value;
+};
+
+function signalChips(signals, limit = 4){
+  const all = signals || [];
+  const rest = all.slice(limit);
+  return all.slice(0, limit).map((s) =>
+    `<span class="tag ${SIGNAL_TONE[s] || "t-mut"}">${esc(s)}</span>`).join(" ") +
+    (rest.length ? ` <span class="dimtext" title="${esc(rest.join(", "))}">+${rest.length}</span>` : "");
+}
+
+function bugcrowdMatches(p){
+  const s = B_STATE;
+  if (s.scope === "web3" && !(p.web3 && p.listed)) return false;
+  if (s.scope === "all" && !p.listed) return false;
+  if (s.scope === "gone" && p.listed) return false;
+  if (s.q){
+    const hay = [p.name, p.tagline, p.industry, ...(p.signals || [])].join(" ").toLowerCase();
+    if (!hay.includes(s.q.toLowerCase())) return false;
+  }
+  if (s.min && (p.max_reward || 0) < Number(s.min)) return false;
+  if (s.signal && !(p.signals || []).includes(s.signal)) return false;
+  if (s.industry && p.industry !== s.industry) return false;
+  const paused = p.state === "in_progress_paused";
+  if (s.state === "active" && paused) return false;
+  if (s.state === "paused" && !paused) return false;
+  return true;
+}
+
+// "$200 - $10,000" is the published range; "Up to $100,000" the larger reward
+// Bugcrowd labels max reward. Shown once when they say the same thing.
+function rewardSub(p, wide){
+  const range = p.reward_text || "";
+  const top = p.top_text && p.top_text !== range ? p.top_text : "";
+  return [esc(range), top ? `<span class="amber">${esc(top)}</span>` : ""]
+    .filter(Boolean).join(wide ? " · " : " ·<br>");
+}
+
+function rewardCell(p){
+  const sub = rewardSub(p, false);
+  return `<div class="bounty ${p.max_reward ? "" : "zero"}">${p.max_reward ? money(p.max_reward) : "—"}</div>` +
+    (sub ? `<div class="cellsub nowrap">${sub}</div>` : "");
+}
+
+function rewardedCell(p){
+  if (p.rewarded == null){
+    return '<span class="dimtext" title="Bugcrowd publishes no statistics for this programme">—</span>';
+  }
+  const sub = [];
+  if (p.avg_payout) sub.push("avg " + money(p.avg_payout));
+  if (p.validation_within) sub.push(esc(p.validation_within));
+  return `<div class="cellval ${p.rewarded ? "amber" : "dimtext"}">${p.rewarded}</div>` +
+    (sub.length ? `<div class="cellsub nowrap">${sub.join(" · ")}</div>` : "");
+}
+
+function renderBugcrowd(){
+  if (!BUGCROWD) return;
+  const rows = BUGCROWD.programmes.filter(bugcrowdMatches);
+  const s = B_STATE;
+  rows.sort((a, b) => {
+    const val = (r) => s.sort === "name" ? (r.name || "").toLowerCase()
+      : s.sort === "rewarded" ? (r.rewarded || 0)
+      : s.sort === "industry" ? (r.industry || "")
+      : s.sort === "started" ? (r.starts_at || "")
+      : s.sort === "changed" ? (r.last_change || "")
+      : (r.max_reward || 0);
+    const x = val(a), y = val(b);
+    return x < y ? -s.dir : x > y ? s.dir : 0;
+  });
+
+  $("#brows").innerHTML = rows.length ? rows.map((p) => {
+    const sub = [
+      p.state === "in_progress_paused" ? '<span class="tag t-red">paused</span>' : "",
+      p.web3 ? "" : '<span class="tag t-mut">no web3 terms</span>',
+      p.listed ? "" : '<span class="tag t-mut">no longer listed</span>',
+      esc(clip(p.tagline, 100)),
+      p.last_change ? `<span class="changed">· changed ${esc(agoLabel(p.last_change))}</span>` : ""
+    ].filter(Boolean).join(" ");
+    const selectedRow = CURRENT && CURRENT.mode === "bugcrowd" && CURRENT.id === p.code;
+    return `<tr data-bcode="${esc(p.code)}" class="${selectedRow ? "selected" : ""}">
+      <td><a class="pname" href="${esc(p.url)}" target="_blank" rel="noopener"
+             title="Open ${esc(p.name)} on Bugcrowd">${esc(p.name)}<span class="ext">↗</span></a>
+        <div class="pslug">${sub}</div></td>
+      <td>${rewardCell(p)}</td>
+      <td>${rewardedCell(p)}</td>
+      <td>${signalChips(p.signals) || '<span style="color:#39445a">—</span>'}</td>
+      <td class="c-bindustry nowrap" style="color:#8b98ad;font-size:11.5px">${esc(p.industry || "—")}</td>
+      <td class="c-upd mono" style="color:#5d6a7e">${dateText(p.starts_at) || "—"}</td>
+      <td class="c-upd c-bchanged mono" style="color:#5d6a7e">${p.last_change ? agoLabel(p.last_change) : "—"}</td>
+      <td class="chev">›</td>
+    </tr>`;
+  }).join("")
+    : '<tr><td colspan="8" style="padding:36px;color:#5d6a7e">No Bugcrowd programmes match.</td></tr>';
+  $("#bendnote").textContent = `— end of list · ${rows.length} programme${rows.length === 1 ? "" : "s"} —`;
+
+  document.querySelectorAll("#brows tr[data-bcode]").forEach((tr) => {
+    tr.title = "Click anywhere for details; the name opens Bugcrowd";
+    tr.addEventListener("click", (event) => {
+      if (event.target.closest("a")) return;
+      openBugcrowdDetail(tr.dataset.bcode);
+    });
+  });
+}
+
+async function loadBugcrowd(){
+  if (!BUGCROWD){
+    BUGCROWD = await fetch("/api/bugcrowd").then((r) => r.json());
+  }
+  const fill = (id, values, current) => {
+    const node = $(id);
+    node.innerHTML = '<option value="">Any</option>' +
+      values.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    node.value = current;
+  };
+  fill("#bsignal", BUGCROWD.signals || [], B_STATE.signal);
+  fill("#bindustry", BUGCROWD.industries || [], B_STATE.industry);
+  $("#src-bc").textContent = BUGCROWD.count;
+  renderBugcrowd();
+}
+
+async function openBugcrowdDetail(code){
+  CURRENT = { mode: "bugcrowd", id: String(code) };
+  document.querySelectorAll("#brows tr[data-bcode]").forEach((tr) =>
+    tr.classList.toggle("selected", tr.dataset.bcode === code));
+  $("#drawer").classList.add("open");
+  $("#dtitle").textContent = "loading…";
+  $("#dsub").textContent = "";
+  $("#dbody").innerHTML = "";
+  const data = await fetch("/api/bugcrowd/program?code=" + encodeURIComponent(code)).then((r) => r.json());
+  renderBugcrowdDetail(data);
+}
+
+function renderBugcrowdDetail(data){
+  if (!data || !data.programme){
+    $("#dtitle").textContent = "Not found";
+    return;
+  }
+  const p = data.programme;
+  const paused = p.state === "in_progress_paused";
+  $("#dtitle").textContent = p.name;
+  $("#dsub").innerHTML = `<a href="${esc(p.url)}" target="_blank" rel="noopener">bugcrowd.com/engagements/${esc(p.code)}</a>`;
+
+  const badges = [
+    p.state === "ended" ? '<span class="tag t-mut">Ended</span>'
+      : paused ? '<span class="tag t-red">Paused</span>' : '<span class="tag t-free">In progress</span>',
+    p.kind ? `<span class="tag t-mut">${esc(p.kind)}</span>` : "",
+    p.ends_at ? `<span class="tag t-pay">Ends ${dateText(p.ends_at)}</span>` : "",
+    p.web3 ? '<span class="tag t-blue">web3</span>' : "",
+    p.listed ? "" : '<span class="tag t-red">no longer listed</span>'
+  ].filter(Boolean).join(" ");
+
+  const why = (p.signals || []).length
+    ? `${signalChips(p.signals, 50)}
+       <div style="color:var(--dim);font-size:11px;margin-top:8px;line-height:1.45">
+         The programme's name, tagline or brief uses these terms. Bugcrowd files every programme under a
+         general industry, so this is how the web3 ones are told apart; switch <b>Show</b> to
+         <b>All Bugcrowd programmes</b> to see the rest.</div>`
+    : '<div class="empty">No web3 terms in its name, tagline or brief.</div>';
+
+  const brief = !p.description
+    ? '<div class="empty">No public brief.</div>'
+    : p.template
+      ? `<div class="briefnote"><b>Bugcrowd publishes only its standard brief for this programme.</b>
+           What is in scope is visible to signed-in researchers on Bugcrowd.</div>
+         <details class="brieffold"><summary>Show the standard text</summary>
+           <div class="brief">${p.description}</div></details>`
+      : `<div class="brief">${p.description}</div>`;
+
+  const changes = (p.events || []).length ? p.events.map((e) => `<div class="changeitem">
+      <span class="ts">${esc(e.ts.replace("T", " ").replace("Z", ""))} · ${esc(agoLabel(e.ts))}</span>${esc(e.detail)}
+    </div>`).join("") : '<div class="empty">No changes recorded since this tracker started.</div>';
+
+  $("#dbody").innerHTML = `
+    <div class="block">
+      <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div style="font-family:var(--mono);font-size:26px;font-weight:650">${p.max_reward ? money(p.max_reward) : "—"}</div>
+        <div style="color:#5d6a7e;font-size:12px">max reward</div>
+        <a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener"
+           style="margin-left:auto;border-color:var(--gold);color:var(--gold)">Open on Bugcrowd ↗</a>
+      </div>
+      <div style="margin-top:6px;font-family:var(--mono);font-size:11.5px;color:#8b98ad">${rewardSub(p, true) || "—"}</div>
+      <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap">${badges}</div>
+    </div>
+    <div class="block grid2">
+      <div class="kv"><span>Industry</span><span>${esc(p.industry || "—")}</span></div>
+      <div class="kv"><span>Service level</span><span>${esc(p.service_level || "—")}</span></div>
+      <div class="kv"><span>Started</span><span class="mono">${dateText(p.starts_at) || "—"}</span></div>
+      <div class="kv"><span>Ends</span><span class="mono">${dateText(p.ends_at) || "—"}</span></div>
+      <div class="kv"><span>Rewarded</span><span class="mono">${p.rewarded == null ? "—" : p.rewarded + " " + (p.rewarded === 1 ? "finding" : "findings")}</span></div>
+      <div class="kv"><span>Average payout</span><span class="mono">${p.avg_payout ? money(p.avg_payout) : "—"}</span></div>
+      <div class="kv"><span>Triage within</span><span>${esc(p.validation_within || "—")}</span></div>
+      <div class="kv"><span>Brief</span><span>${p.brief_words ? p.brief_words + " words" : "—"}</span></div>
+    </div>
+    <div class="block"><h3>Why it is on the web3 list</h3>${why}</div>
+    <div class="block"><h3>Brief</h3>${brief}</div>
+    <div class="block"><h3>Changes (${(p.events || []).length})</h3>${changes}</div>
+    <div class="block"><h3>About this source</h3>
+      <div style="color:var(--muted);font-size:12px;line-height:1.5">
+        Bugcrowd's public programme directory, checked every hour. Scope targets are only shown to
+        signed-in researchers, so the brief is the fullest public description. "Rewarded" is
+        Bugcrowd's own figure for vulnerabilities it rewarded.
+      </div>
+    </div>`;
+}
+
+function renderBugcrowdStats(){
+  if (!BUGCROWD) return;
+  const chips = [
+    ["", "Web3 programmes", BUGCROWD.count],
+    ["pay", "Max reward total", compactMoney(BUGCROWD.max_total)],
+    ["free", "Rewarded findings", BUGCROWD.rewarded],
+    ["", "Paused", BUGCROWD.paused],
+    ["", "In directory", BUGCROWD.total],
+    ["", "Briefs read", BUGCROWD.read]
+  ];
+  $("#stats").innerHTML = chips.map(([cls, label, value]) =>
+    `<span class="chip ${cls}">${label} <b>${value}</b></span>`).join("");
+  $("#stamp").textContent = BUGCROWD.last_sync ? "synced " + agoLabel(BUGCROWD.last_sync) : "not synced yet";
+}
+
+function bindBugcrowd(){
+  $("#bq").addEventListener("input", (e) => { B_STATE.q = e.target.value; renderBugcrowd(); });
+  $("#bmin").addEventListener("input", (e) => { B_STATE.min = Number(e.target.value) || 0; renderBugcrowd(); });
+  $("#bsignal").addEventListener("change", (e) => { B_STATE.signal = e.target.value; renderBugcrowd(); });
+  $("#bindustry").addEventListener("change", (e) => { B_STATE.industry = e.target.value; renderBugcrowd(); });
+  $("#bstate").addEventListener("change", (e) => { B_STATE.state = e.target.value; renderBugcrowd(); });
+  $("#bscope").addEventListener("change", (e) => { B_STATE.scope = e.target.value; renderBugcrowd(); });
+  document.querySelectorAll("th[data-bsort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.bsort;
+      if (B_STATE.sort === key){ B_STATE.dir *= -1; }
+      else {
+        B_STATE.sort = key;
+        B_STATE.dir = key === "name" || key === "industry" ? 1 : -1;
+      }
+      document.querySelectorAll("th[data-bsort]").forEach((n) => n.classList.remove("sorted"));
+      th.classList.add("sorted");
+      renderBugcrowd();
+    });
+  });
+}
+
+async function loadActivity(){
+  const data = await fetch("/api/activity").then((r) => r.json());
+  ACTIVITY = data.events || [];
+  if (lastSeenTs === null && ACTIVITY.length) lastSeenTs = ACTIVITY[0].ts;
+  renderActivity();
+  updateActivityBadge();
+}
+
+function renderActivity(){
+  $("#activity-pane").innerHTML = ACTIVITY.length ? ACTIVITY.map((e) => `<div class="act">
+      <span class="t">${esc(e.ts.replace("T", " ").replace("Z", ""))}</span>
+      <span class="p">${esc(e.project || e.slug)}</span>
+      <span class="k">${esc(e.kind)}</span>
+      <span class="d" title="${esc(e.detail)}">${esc(e.detail || "")}</span>
+    </div>`).join("") : '<div class="empty" style="padding:30px 22px">No changes recorded yet.</div>';
+}
+
+function updateActivityBadge(){
+  const unseen = lastSeenTs ? ACTIVITY.filter((e) => e.ts > lastSeenTs).length : 0;
+  const badge = $("#actbadge");
+  if (!badge) return;
+  badge.textContent = unseen > 99 ? "99+" : String(unseen);
+  badge.classList.toggle("show", unseen > 0);
+}
+
+function showToast(text){
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => el.classList.remove("show"), 9000);
+}
+
+function bindFilters(){
+  const bind = (id, key, transform) => {
+    const node = $("#" + id);
+    const handler = () => {
+      STATE[key] = transform ? transform(node) : node.value;
+      saveState();
+      renderTable();
+    };
+    node.addEventListener(node.tagName === "SELECT" ? "change" : "input", handler);
+  };
+  bind("q", "q");
+  bind("cost", "cost");
+  bind("paid", "paid");
+  bind("code", "code");
+  bind("kyc", "kyc");
+  bind("invite", "invite");
+  bind("status", "status");
+  bind("type", "type");
+  bind("eco", "eco");
+  bind("lang", "lang");
+  bind("feat", "feat");
+  bind("minb", "minb", (n) => Number(n.value) || 0);
+  bind("botonly", "botonly", (n) => n.checked);
+  bind("hidepaused", "hidepaused", (n) => n.checked);
+  $("#hideended").addEventListener("change", (event) => {
+    STATE.hideended = event.target.checked;
+    saveState();
+    renderTable();
+  });
+
+  $("#reset").addEventListener("click", resetFilters);
+  $("#compact").addEventListener("change", (event) => {
+    STATE.compact = event.target.checked;
+    saveState();
+    applyCompact();
+  });
+  document.querySelectorAll("th.sortable").forEach((th) => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (STATE.sort === key){ STATE.dir *= -1; } else { STATE.sort = key; STATE.dir = key === "project" ? 1 : -1; }
+      document.querySelectorAll("th.sortable").forEach((n) => n.classList.remove("sorted"));
+      th.classList.add("sorted");
+      saveState(); renderTable();
+    });
+  });
+  $("#refresh").addEventListener("click", () => {
+    load();
+    if (!$("#activity-pane").classList.contains("hidden")) loadActivity();
+    if (STATE.source === "bugcrowd"){ BUGCROWD = null; loadBugcrowd().then(renderBugcrowdStats); }
+  });
+  $("#dclose").addEventListener("click", () => {
+    $("#drawer").classList.remove("open"); selected = null; CURRENT = null;
+    document.querySelectorAll("tbody tr").forEach((tr) => tr.classList.remove("selected"));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") $("#dclose").click();
+    if (event.key === "/" && document.activeElement !== $("#q")){ event.preventDefault(); $("#q").focus(); }
+  });
+  document.querySelectorAll("nav.tabs button").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
+      button.classList.add("active");
+      const activity = button.dataset.tab === "activity";
+      $("#programs-pane").classList.toggle("hidden", activity);
+      $("#filters").classList.toggle("hidden", activity);
+      document.querySelector(".toggles").classList.toggle("hidden", activity);
+      $("#activity-pane").classList.toggle("hidden", !activity);
+      if (activity){
+        lastSeenTs = ACTIVITY.length ? ACTIVITY[0].ts : lastSeenTs;
+        updateActivityBadge();
+        loadActivity();
+      }
+    });
+  });
+}
+
+loadState();
+applyStateToInputs();
+applyCompact();
+bindFilters();
+bindSherlock();
+bindBugcrowd();
+syncStickyOffset();
+window.addEventListener("resize", syncStickyOffset);
+load().then(() => {
+  syncStickyOffset();
+  applyCompact();
+  setSource(STATE.source || "immunefi");
+  setInterval(refreshLive, 30000);
+});
+</script>
+</body>
+</html>
